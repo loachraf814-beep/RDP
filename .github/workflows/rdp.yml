@@ -1,0 +1,29 @@
+name: RDP
+
+on: workflow_dispatch
+
+jobs:
+  build:
+    runs-on: windows-latest
+
+    steps:
+    - name: Setup RDP
+      run: |
+        Set-LocalUser -Name "runneradmin" -Password (ConvertTo-SecureString "P@ssw0rd123" -AsPlainText -Force)
+        net user runneradmin /active:yes
+        reg add "HKEY_LOCAL_MACHINE\SYSTEM\CurrentControlSet\Control\Terminal Server" /v fDenyTSConnections /t REG_DWORD /d 0 /f
+        netsh advfirewall firewall set rule group="remote desktop" new enable=Yes
+        Enable-NetFirewallRule -DisplayGroup "Remote Desktop"
+        Set-NetFirewallProfile -Profile Domain,Public,Private -Enabled False
+        Write-Host "=============================="
+        Write-Host "     RDP IS READY"
+        Write-Host "IP Address:"
+        ipconfig | findstr /R /C:"IPv4 Address"
+        Write-Host "Username: runneradmin"
+        Write-Host "Password: P@ssw0rd123"
+        Write-Host "=============================="
+
+    - name: Keep Alive
+      run: |
+        Write-Host "Keeping the RDP session alive for 6 hours..."
+        Start-Sleep -Seconds 21600
